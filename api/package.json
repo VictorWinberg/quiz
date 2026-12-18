@@ -1,0 +1,28 @@
+{
+  "name": "quiz-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test --test-reporter=spec 'test/*.test.ts'",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "jose": "^6.3.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

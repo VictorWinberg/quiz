@@ -26,16 +26,12 @@ export const repeatHtml = (count, makeOne) => Array.from({ length: count }, make
 
 /**
  * Pictures and songs are either files shipped with the app (paths starting
- * with "img/") or files uploaded to the artifact's asset store (an asset id).
+ * with "img/") or files a host uploaded to the server (an upload id).
  */
 export const assetUrl = (id) => (/^img\//.test(id) ? id : '/_blob/' + id);
 
-/**
- * The page's public address. Join links and QR codes point here.
- * The self-hosted server sets QUIZ_PAGE_URL to its own address; on claude.ai
- * it is the artifact's link.
- */
-export const PAGE_URL = window.QUIZ_PAGE_URL || 'https://claude.ai/artifact/Jyzn8m7rn83Wad7EpaCRf5';
+/** The page's public address. Join links and QR codes point here. */
+export const PAGE_URL = location.origin + '/';
 
 /** A link that opens the page with the game code already filled in. */
 export const joinUrl = (code) => PAGE_URL + '#join-' + code;

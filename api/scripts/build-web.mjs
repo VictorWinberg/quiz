@@ -13,7 +13,6 @@ import { build } from 'esbuild'
 
 const root = resolve(import.meta.dirname, '../..')
 const source = resolve(process.env.FRONTEND_DIR ?? join(root, 'frontend'))
-const platformFile = resolve(process.env.PLATFORM_DIR ?? join(root, 'platform'), 'platform.js')
 const out = resolve(process.argv[2] ?? join(root, 'web-dist'))
 
 const shared = {
@@ -67,13 +66,7 @@ const qr = await readFile(join(source, 'vendor/qrcode.min.js'))
 const qrName = `assets/qrcode-${createHash('sha256').update(qr).digest('hex').slice(0, 8).toUpperCase()}.js`
 await writeFile(join(out, qrName), qr)
 
-// Our platform.js goes in before the app, where the server adds it in development
-const platform = await build({ ...shared, entryPoints: [platformFile], format: 'iife' })
-html = swap(
-  html,
-  '<script src="vendor/qrcode.min.js"></script>',
-  `<script data-platform src="${made(platform, '.js')}"></script>\n<script src="${qrName}"></script>`,
-)
+html = swap(html, '<script src="vendor/qrcode.min.js"></script>', `<script src="${qrName}"></script>`)
 
 // The admin page (served at /_admin/, so its paths are absolute): its stylesheets as one file and
 // js/admin.js as one script, the same way
@@ -96,5 +89,5 @@ await cp(join(source, 'img'), join(out, 'img'), { recursive: true })
 await writeFile(join(out, 'index.html'), html)
 await writeFile(join(out, 'admin.html'), admin)
 
-const files = [styles, app, platform, adminStyles, adminApp].flatMap((result) => Object.keys(result.metafile.outputs)).filter((name) => !name.endsWith('.map'))
+const files = [styles, app, adminStyles, adminApp].flatMap((result) => Object.keys(result.metafile.outputs)).filter((name) => !name.endsWith('.map'))
 console.log(`Built ${relative(process.cwd(), out) || '.'}: index.html, admin.html, ${[...new Set(files.map((name) => basename(name))), basename(qrName)].join(', ')}`)

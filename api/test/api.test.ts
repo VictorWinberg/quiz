@@ -13,17 +13,17 @@ describe('pages and files', () => {
   before(async () => void (s = await startTestServer()))
   after(() => s.cleanup())
 
-  it('serves the app with the platform script and a content security policy', async () => {
+  it('serves the app with a content security policy', async () => {
     const res = await s.raw('/')
     const html = await res.text()
     assert.equal(res.status, 200)
-    assert.ok(html.indexOf('/_standalone/platform.js') < html.indexOf('js/main.js'))
+    assert.ok(html.includes('js/main.js'))
     assert.match(res.headers.get('content-security-policy') ?? '', /default-src 'self'/)
-    assert.equal((await s.raw('/_standalone/platform.js')).status, 200)
+    assert.equal((await s.raw('/_standalone/platform.js')).status, 404)
     assert.equal((await s.raw('/js/main.js')).headers.get('content-type'), 'text/javascript; charset=utf-8')
     assert.equal((await s.raw('/_admin/')).status, 200)
     // Code is never served from a cache without asking the server first.
-    for (const path of ['/js/main.js', '/css/base.css', '/_standalone/platform.js']) {
+    for (const path of ['/js/main.js', '/js/api.js', '/css/base.css']) {
       assert.equal((await s.raw(path)).headers.get('cache-control'), 'private, no-cache', path)
     }
   })
@@ -63,8 +63,8 @@ describe('production build', () => {
   it('serves a page whose scripts and styles have hashed names and can be cached forever', async () => {
     const html = await (await s.raw('/')).text()
     const files = [...html.matchAll(/(?:src|href)="(assets\/[\w-]+-[A-Z0-9]{8}\.(?:js|css))"/g)].map((m) => m[1])
-    assert.equal(files.length, 4, html)
-    assert.ok(!html.includes('/_standalone/platform.js') && !html.includes('js/main.js') && !html.includes('css/base.css'))
+    assert.equal(files.length, 3, html)
+    assert.ok(!html.includes('js/main.js') && !html.includes('css/base.css'))
     for (const file of files) {
       const res = await s.raw('/' + file)
       assert.equal(res.status, 200, file)

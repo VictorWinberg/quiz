@@ -36,9 +36,9 @@ const made = (result, ending) => {
   return relative(out, resolve(file)).replaceAll('\\', '/')
 }
 
-/** Replaces `from` (which must be there exactly once) in the page. */
-const swap = (html, from, to) => {
-  if (html.split(from).length !== 2) throw new Error(`Expected exactly one "${from}" in index.html. Did the page change?`)
+/** Replaces `from` (which must be there exactly once) in a page. */
+const swap = (html, from, to, page = 'index.html') => {
+  if (html.split(from).length !== 2) throw new Error(`Expected exactly one "${from}" in ${page}. Did the page change?`)
   return html.replace(from, () => to)
 }
 
@@ -75,11 +75,26 @@ html = swap(
   `<script data-platform src="${made(platform, '.js')}"></script>\n<script src="${qrName}"></script>`,
 )
 
+// The admin page (served at /_admin/, so its paths are absolute): its stylesheets as one file and
+// js/admin.js as one script, the same way
+let admin = await readFile(join(source, 'admin.html'), 'utf8')
+const adminSheets = [...admin.matchAll(/^<link rel="stylesheet" href="\/(css\/[\w-]+\.css)">\n/gm)]
+if (!adminSheets.length) throw new Error('Found no stylesheets in admin.html')
+const adminStyles = await build({
+  ...shared,
+  stdin: { contents: adminSheets.map((sheet) => `@import "./${sheet[1]}";`).join('\n'), resolveDir: source, sourcefile: 'admin.css', loader: 'css' },
+  entryNames: 'assets/admin-[hash]',
+})
+adminSheets.forEach((sheet, i) => {
+  admin = swap(admin, sheet[0], i === 0 ? `<link rel="stylesheet" href="/${made(adminStyles, '.css')}">\n` : '', 'admin.html')
+})
+const adminApp = await build({ ...shared, entryPoints: [join(source, 'js/admin.js')], format: 'esm' })
+admin = swap(admin, '<script type="module" src="/js/admin.js"></script>', `<script type="module" src="/${made(adminApp, '.js')}"></script>`, 'admin.html')
+
 // Pictures and the sample song keep their names: quizzes refer to them as "img/..."
 await cp(join(source, 'img'), join(out, 'img'), { recursive: true })
-// The admin page uses the same font files by their plain names
-await cp(join(source, 'fonts'), join(out, 'fonts'), { recursive: true })
 await writeFile(join(out, 'index.html'), html)
+await writeFile(join(out, 'admin.html'), admin)
 
-const files = [styles, app, platform].flatMap((result) => Object.keys(result.metafile.outputs)).filter((name) => !name.endsWith('.map'))
-console.log(`Built ${relative(process.cwd(), out) || '.'}: index.html, ${[...files.map((name) => basename(name)), basename(qrName)].join(', ')}`)
+const files = [styles, app, platform, adminStyles, adminApp].flatMap((result) => Object.keys(result.metafile.outputs)).filter((name) => !name.endsWith('.map'))
+console.log(`Built ${relative(process.cwd(), out) || '.'}: index.html, admin.html, ${[...new Set(files.map((name) => basename(name))), basename(qrName)].join(', ')}`)

@@ -75,6 +75,16 @@ describe('production build', () => {
     assert.equal((await s.raw('/img/flag.svg')).status, 200)
     assert.equal((await s.raw('/js/main.js')).status, 404)
   })
+
+  it('builds the admin page the same way', async () => {
+    const res = await s.raw('/_admin/')
+    assert.equal(res.headers.get('cache-control'), 'no-store')
+    const html = await res.text()
+    const files = [...html.matchAll(/(?:src|href)="\/(assets\/admin-[A-Z0-9]{8}\.(?:js|css))"/g)].map((m) => m[1])
+    assert.equal(files.length, 2, html)
+    assert.ok(!html.includes('/js/admin.js') && !html.includes('/css/admin.css'))
+    for (const file of files) assert.equal((await s.raw('/' + file)).status, 200, file)
+  })
 })
 
 describe('identity and sign-in', () => {

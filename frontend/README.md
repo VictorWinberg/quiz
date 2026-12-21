@@ -109,10 +109,12 @@ run in the browser exactly as written.
 
 ```
 index.html          markup for the four screens; loads the CSS and js/main.js
+admin.html          admin page, served at /_admin/ by our API server
 css/
   fonts.css         the bundled Montserrat font
   base.css          brand colours, fonts, buttons, form fields
   home.css          home page, join form, quiz list
+  admin.css         admin page
   avatars.css       avatar sizes and the avatar maker
   editor.css        quiz editor and theme maker
   stage.css         game screens: questions, answers, scoreboard, podium
@@ -133,6 +135,7 @@ js/
   editor.js         quiz editor
   host.js           running a game on the big screen
   player.js         joining and answering on a phone
+  admin.js          admin page (admin.html; only on our API server)
 img/                sample quiz pictures and the demo tune
 fonts/              Montserrat, bundled so the app works offline
 vendor/             qrcode-generator, the QR code library

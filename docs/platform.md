@@ -38,10 +38,12 @@ The app scores games in the host's browser and measures answer time on each phon
 
 ## Differences from the quiz-night repo
 
-`frontend/` is a copy of the quiz-night app with one change: the "Host login" box with an admin password is replaced by a host sign-in section (`#hostLogin` and `#hostOut` in `index.html`, `showHostLogin()` in `js/main.js`, styles in `css/home.css`). The page calls two extra functions on `user`:
+`frontend/` is a copy of the quiz-night app with two changes. First, the "Host login" box with an admin password is replaced by a host sign-in section (`#hostLogin` and `#hostOut` in `index.html`, `showHostLogin()` in `js/main.js`, styles in `css/home.css`). The page calls two extra functions on `user`:
 
 - `user.renderLogin(slot, onStatus)` draws the Google button and reloads the page after sign-in.
 - `user.profile()` returns `{ email, admin }` for the signed-in host.
+
+Second, it has an admin page: `admin.html`, `js/admin.js` and `css/admin.css`. The API server serves it at `/_admin/`; it is not part of the claude.ai artifact. It calls `/api/admin/*` directly and reuses the app's `base.css`, `util.js`, `quiz.js` and `views.js`.
 
 Compared with the app's own `server/platform.js` (not used here):
 

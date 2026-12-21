@@ -24,7 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     production,
     port: num(env, 'PORT', 3000),
     dataDir: env.DATA_DIR ?? './data',
-    // Amelia's quiz-night app (the git submodule), our platform.js and the admin page.
+    // Our copy of the quiz-night app, our platform.js and the admin page.
     frontendDir: env.FRONTEND_DIR ?? '../frontend',
     platformDir: env.PLATFORM_DIR ?? '../platform',
     adminDir: env.ADMIN_DIR ?? '../admin',

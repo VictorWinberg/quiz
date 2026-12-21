@@ -216,23 +216,60 @@
   color: var(--sub);
 }
 
-/* ---------- Host login (self-hosted version) ---------- */
+/* ---------- Host sign-in (self-hosted version) ---------- */
 
-.admin h2 {
-  font-size: 24px;
-  margin-bottom: 6px;
-}
-
-.adminrow {
+.hostcard {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 32px;
   flex-wrap: wrap;
-  margin-top: 12px;
-  max-width: 480px;
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 18px;
 }
 
-.adminrow input {
-  flex: 1 1 200px;
+.hosttext {
+  flex: 1 1 280px;
+}
+
+.hosttext h2 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.hostaction {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* Google draws its button in a white frame; keep it on a light surface in dark mode */
+#hostLoginSlot {
+  color-scheme: light;
+  min-height: 44px;
+}
+
+.hostaction .msg:empty {
+  display: none;
+}
+
+.hostbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--sub);
+}
+
+.hostbar a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hostbar button {
+  margin-left: auto;
 }
 
 /* ---------- Quiz list ---------- */

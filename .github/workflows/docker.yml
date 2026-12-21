@@ -7,16 +7,14 @@ on:
       - api/**
       - platform/**
       - admin/**
-      - frontend
-      - .gitmodules
+      - frontend/**
       - .github/workflows/docker.yml
   pull_request:
     paths:
       - api/**
       - platform/**
       - admin/**
-      - frontend
-      - .gitmodules
+      - frontend/**
       - .github/workflows/docker.yml
   workflow_dispatch:
 
@@ -35,8 +33,6 @@ jobs:
         working-directory: api
     steps:
       - uses: actions/checkout@v7.0.1
-        with:
-          submodules: true
       - uses: actions/setup-node@v6.5.0
         with:
           node-version: 22
@@ -56,8 +52,6 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7.0.1
-        with:
-          submodules: true
       - run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/quiz" >> "$GITHUB_ENV"
       # The Dockerfile builds on the runner's own platform; QEMU only runs the small arm64 runtime steps.
       - uses: docker/setup-qemu-action@v3

@@ -52,14 +52,24 @@
       <div class="quizzes" id="qzList"><div class="empty">Loading quizzes…</div></div>
     </div>
     <p class="note sec" id="roleNote"></p>
-    <!-- Self-hosted version only: the host unlocks editing with the admin password -->
-    <form class="sec admin hide" id="adminForm">
-      <h2>Host login</h2>
-      <p class="note">Enter the admin password to make and host quizzes.</p>
-      <div class="adminrow"><input type="password" id="adminPw" autocomplete="current-password" aria-label="Admin password" placeholder="Admin password"><button type="submit">Log in</button></div>
-      <p class="msg" id="adminMsg"></p>
-    </form>
-    <p class="sec admin hide" id="adminOut"><button type="button" class="ghost" id="logoutBtn">Log out of hosting</button></p>
+    <!-- Self-hosted version only: hosts sign in to make and host quizzes -->
+    <div class="sec hide" id="hostLogin">
+      <div class="hostcard">
+        <div class="hosttext">
+          <h2>Host your own quiz</h2>
+          <p class="note" id="hostLoginNote">Sign in to make quizzes and host games.</p>
+        </div>
+        <div class="hostaction">
+          <div id="hostLoginSlot"></div>
+          <p class="msg" id="hostLoginMsg" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <p class="sec hostbar hide" id="hostOut">
+      <span id="hostWho">Signed in as host</span>
+      <a class="hide" id="hostAdmin" href="/_admin/">Admin</a>
+      <button type="button" class="ghost" id="logoutBtn">Sign out</button>
+    </p>
   </div>
 </section>
 

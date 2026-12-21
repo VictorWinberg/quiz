@@ -25,27 +25,9 @@ The first version ran as container `quiz-api` at `quiz-api.codies.se`. Replace i
 
 ## Updates and rollback
 
-- Every push to `main` that touches the server or the pinned app builds a new `latest` image. Arcane auto-update installs it. By hand: `docker compose pull && docker compose up -d`.
+- Every push to `main` that touches the server or the app builds a new `latest` image. Arcane auto-update installs it. By hand: `docker compose pull && docker compose up -d`.
 - Rollback: set the image to a commit tag, for example `ghcr.io/victorwinberg/quiz:sha-<commit>`, add the label `com.getarcaneapp.arcane.updater=false` while it is pinned, and run `docker compose up -d`.
 - A restart drops the live connections for a moment. Phones reconnect by themselves and games continue, since all game state is in the database.
-
-## Getting a new version of the quiz-night app
-
-The app is pinned to one commit of its repository (the `frontend` submodule). A new version reaches the Pi only when the pin is moved here:
-
-```bash
-git -C frontend fetch && git -C frontend log --oneline HEAD..origin/main
-```
-
-```bash
-git -C frontend diff HEAD origin/main -- js css index.html
-```
-
-Read the diff (this code runs in the browser of signed-in hosts), then:
-
-```bash
-git -C frontend checkout origin/main && git add frontend && git commit -m "chore: update quiz-night app"
-```
 
 ## Rate limiting
 

@@ -1,0 +1,320 @@
+/*
+ * Home page: the hero with the join form, the rules and the host's quiz list.
+ * The home page is always white, even in dark mode.
+ */
+
+#vHome {
+  --bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --ink: #000050;
+  --sub: #333333;
+  --line: #BBD9FA;
+  background: #fff;
+  color: #000050;
+  min-height: 100vh;
+  color-scheme: light;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  background: #fff;
+  color: var(--navy);
+  border-bottom: 2px solid var(--lg);
+  padding: 40px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(40px, 7vw, 72px);
+  letter-spacing: -.02em;
+}
+
+.hero p {
+  font-size: 18px;
+  color: var(--grey);
+  max-width: 34em;
+  margin: 16px 0 28px;
+}
+
+/* Demo buttons under the intro */
+.hero .demo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: -12px;
+  font-size: 15px;
+}
+
+.hero .demo button {
+  color: var(--navy);
+}
+
+.hero .demo select {
+  width: auto;
+  background: #fff;
+  color: var(--navy);
+  border-color: var(--lb);
+}
+
+.hero .demo option {
+  color: #000050;
+  background: #fff;
+}
+
+/* ---------- Join form ---------- */
+
+.join {
+  background: #fff;
+  color: var(--navy);
+  border: 2px solid var(--lb);
+  box-shadow: 0 10px 30px rgba(0, 0, 80, .08);
+  border-radius: 20px;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  max-width: 440px;
+}
+
+.join h2 {
+  font-size: 24px;
+}
+
+.join input {
+  background: #fff;
+  color: var(--navy);
+  border-color: var(--lb);
+}
+
+.join #jCode {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  text-align: center;
+}
+
+.join button {
+  background: var(--orange);
+  color: var(--navy);
+  font-size: 18px;
+  min-height: 52px;
+}
+
+.join button.ghost {
+  background: var(--lg);
+  color: var(--navy);
+  box-shadow: none;
+  font-size: 15px;
+  min-height: 44px;
+}
+
+.join .msg.err {
+  color: var(--bad);
+}
+
+/* ---------- Illustration: four answer cards around a question mark ---------- */
+
+.art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-width: 460px;
+  justify-self: center;
+  width: 100%;
+}
+
+.art .t {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1.4;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 0 rgba(0, 0, 80, .12);
+}
+
+.art .t svg {
+  width: 42%;
+  height: 42%;
+}
+
+.art .t:nth-child(1) { left: 2%;  top: 6%;     background: var(--orange); color: var(--navy); transform: rotate(-6deg); }
+.art .t:nth-child(2) { right: 2%; top: 14%;    background: var(--blue);   color: var(--navy); transform: rotate(5deg); }
+.art .t:nth-child(3) { left: 6%;  bottom: 12%; background: var(--lb);     color: var(--navy); transform: rotate(4deg); }
+.art .t:nth-child(4) { right: 4%; bottom: 4%;  background: #fff; border: 3px solid var(--lb); color: var(--navy); transform: rotate(-4deg); }
+
+.art .face {
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  border: 6px solid var(--orange);
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--navy);
+  box-shadow: 0 12px 0 rgba(0, 0, 80, .12);
+  z-index: 2;
+}
+
+/* ---------- "Continue your game" banner ---------- */
+
+.banner {
+  background: var(--orange);
+  color: var(--navy);
+  padding: 14px 0;
+  font-weight: 700;
+}
+
+.banner .wrap {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.banner button {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- Rules ---------- */
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 40px 0;
+}
+
+.rules div {
+  border-top: 4px solid var(--blue);
+  padding-top: 12px;
+}
+
+.rules b {
+  display: block;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.rules span {
+  color: var(--sub);
+}
+
+/* ---------- Host login (self-hosted version) ---------- */
+
+.admin h2 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.adminrow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  max-width: 480px;
+}
+
+.adminrow input {
+  flex: 1 1 200px;
+}
+
+/* ---------- Quiz list ---------- */
+
+.sec {
+  padding: 8px 0 56px;
+}
+
+.sechead {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.sechead h2 {
+  font-size: 32px;
+}
+
+.quizzes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* One quiz card */
+.qz {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+}
+
+.qz h3 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.qz .meta {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.qz .row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qz .row button {
+  white-space: nowrap;
+  padding: 10px 12px;
+}
+
+/* Edit and Delete are quieter than Host and Demo */
+.qz .row .quiet {
+  background: var(--lg);
+  color: var(--navy);
+  box-shadow: none;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.qz .thumbs {
+  display: flex;
+  gap: 6px;
+}
+
+.qz .thumbs img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+@media (max-width: 800px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .art { max-width: 300px; order: -1; }
+}

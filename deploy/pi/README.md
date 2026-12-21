@@ -15,7 +15,7 @@ Data: `/srv/data/quiz/quiz.db` (SQLite) and `/srv/data/quiz/uploads/` (pictures 
    sudo chown -R 1000:1000 /srv/data/quiz
    ```
 
-   Copy `compose.yaml` and `.env.example` (as `.env`) from this folder into `/opt/stacks/quiz/`, fill in `.env`, then `chmod 600 .env`.
+   Copy `compose.yaml`, `update.sh` and `.env.example` (as `.env`) from this folder into `/opt/stacks/quiz/`, fill in `.env`, then `chmod 600 .env`.
 4. **Start:** `docker compose up -d` in `/opt/stacks/quiz` (or from Arcane).
 5. **Monitoring.** Add an HTTP check for `https://quiz.codies.se/api/health`.
 
@@ -25,7 +25,8 @@ The first version ran as container `quiz-api` at `quiz-api.codies.se`. Replace i
 
 ## Updates and rollback
 
-- Every push to `main` that touches the server or the app builds a new `latest` image. Arcane auto-update installs it. By hand: `docker compose pull && docker compose up -d`.
+- Every push to `main` that touches the server or the app builds a new `latest` image. Nothing installs it by itself (Arcane auto-update does not pick this stack up). When the "Build and push image" workflow is green, run `ssh dev@ssh.codies.se /opt/stacks/quiz/update.sh`.
+- `update.sh` (in this folder, copied to `/opt/stacks/quiz/`) pulls the image, restarts the container, waits up to three minutes for it to be healthy and removes old unused image layers. If the container does not come up, it prints the logs and fails.
 - Rollback: set the image to a commit tag, for example `ghcr.io/victorwinberg/quiz:sha-<commit>`, add the label `com.getarcaneapp.arcane.updater=false` while it is pinned, and run `docker compose up -d`.
 - A restart drops the live connections for a moment. Phones reconnect by themselves and games continue, since all game state is in the database.
 

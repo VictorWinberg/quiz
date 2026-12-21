@@ -25,8 +25,9 @@ The first version ran as container `quiz-api` at `quiz-api.codies.se`. Replace i
 
 ## Updates and rollback
 
-- Every push to `main` that touches the server or the app builds a new `latest` image. Arcane auto-update installs it. By hand: `docker compose pull && docker compose up -d`.
-- Rollback: set the image to a commit tag, for example `ghcr.io/victorwinberg/quiz:sha-<commit>`, add the label `com.getarcaneapp.arcane.updater=false` while it is pinned, and run `docker compose up -d`.
+- Every push to `main` that touches the server or the app builds a new `latest` image, and the `deploy` job in "Build and push image" then installs it on the Pi: it logs in over SSH as `gha`, runs `docker compose pull && docker compose up -d --remove-orphans` in `/opt/stacks/quiz`, and waits up to two minutes for `/api/health` to answer `{"ok":true}`. Pull requests and manual runs never deploy. By hand: `docker compose pull && docker compose up -d`.
+- The deploy job needs two repository secrets, the same ones the OneList repo uses: `SSH_PRIVATE_KEY` (the private key whose public half is in `gha`'s `authorized_keys` on the Pi) and `KNOWN_HOSTS` (the output of `ssh-keyscan ssh.codies.se`). The image is private, so the job pulls it with the run's own read-only token in a throwaway Docker config; `gha` needs no GHCR login of its own.
+- Rollback: set the image to a commit tag, for example `ghcr.io/victorwinberg/quiz:sha-<commit>`, add the label `com.getarcaneapp.arcane.updater=false` while it is pinned, and run `docker compose up -d`. The deploy job pulls whatever `compose.yaml` names, so it keeps the pinned image too.
 - A restart drops the live connections for a moment. Phones reconnect by themselves and games continue, since all game state is in the database.
 
 ## Rate limiting

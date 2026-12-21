@@ -58,6 +58,44 @@ const MIGRATIONS: string[] = [
     at INTEGER NOT NULL
   );
   `,
+  // v2: the service now stores the quiz-night app's documents instead of its own quiz model.
+  `
+  DROP TABLE IF EXISTS round_players;
+  DROP TABLE IF EXISTS rounds;
+  DROP TABLE IF EXISTS images;
+  DROP TABLE IF EXISTS quizzes;
+  CREATE TABLE browsers (
+    token_hash TEXT PRIMARY KEY,
+    uid TEXT NOT NULL UNIQUE,
+    -- Set while this browser is signed in as a host.
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    user_until INTEGER,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+  );
+  CREATE TABLE docs (
+    path TEXT PRIMARY KEY,
+    collection TEXT NOT NULL,
+    id TEXT NOT NULL,
+    -- Who may change it: a user id for quizzes and games, the player's own id for players.
+    owner TEXT NOT NULL,
+    -- The field the app filters on: the game code for players, the host for games.
+    ref TEXT,
+    data TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX docs_collection_owner ON docs(collection, owner);
+  CREATE INDEX docs_collection_ref ON docs(collection, ref);
+  CREATE TABLE blobs (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    mime TEXT NOT NULL,
+    bytes INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX blobs_owner ON blobs(owner_id);
+  `,
 ]
 
 export type Db = DatabaseSync

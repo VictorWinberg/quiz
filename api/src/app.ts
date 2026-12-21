@@ -395,7 +395,11 @@ export function createApp(deps: Deps) {
 
   const staticFile = async (c: Ctx, root: string, path: string) => {
     const file = safePath(root, path)
-    const response = file && (await sendFile(c.req.raw, file, { headers: { 'X-Content-Type-Options': 'nosniff' } }))
+    // Code must be checked with the server on every load ("no-cache"; a 304 when unchanged), so a deploy
+    // never leaves a browser running old scripts against a new page. "private" keeps Cloudflare from
+    // caching it and from replacing this header with its own four-hour browser cache time.
+    const cache = /\.(js|css|html)$/.test(path) ? 'private, no-cache' : 'no-cache'
+    const response = file && (await sendFile(c.req.raw, file, { cache, headers: { 'X-Content-Type-Options': 'nosniff' } }))
     return response || c.json({ error: 'Not found', code: 'not_found' }, 404)
   }
 

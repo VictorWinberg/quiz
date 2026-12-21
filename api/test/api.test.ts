@@ -18,6 +18,10 @@ describe('pages and files', () => {
     assert.equal((await s.raw('/_standalone/platform.js')).status, 200)
     assert.equal((await s.raw('/js/main.js')).headers.get('content-type'), 'text/javascript; charset=utf-8')
     assert.equal((await s.raw('/_admin/')).status, 200)
+    // Code is never served from a cache without asking the server first.
+    for (const path of ['/js/main.js', '/css/base.css', '/_standalone/platform.js']) {
+      assert.equal((await s.raw(path)).headers.get('cache-control'), 'private, no-cache', path)
+    }
   })
 
   it('serves nothing outside the app folders', async () => {

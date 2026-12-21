@@ -13,7 +13,6 @@ const SMALL_JSON = 16 * 1024
 // What the quiz-night app is served from. Nothing else in its repository is reachable.
 // 'assets' exists in the production build only (scripts/build-web.mjs): files named after their content.
 const FRONTEND_DIRS = ['css', 'js', 'img', 'fonts', 'vendor', 'assets']
-const PLATFORM_TAG = '<script src="/_standalone/platform.js"></script>\n'
 // The page may load its own files and Google's sign-in button, nothing else.
 const PAGE_CSP = [
   "default-src 'self'",
@@ -405,7 +404,6 @@ export function createApp(deps: Deps) {
     return response || c.json({ error: 'Not found', code: 'not_found' }, 404)
   }
 
-  app.on(['GET', 'HEAD'], '/_standalone/platform.js', (c) => staticFile(c, config.platformDir, '/platform.js'))
   app.on(['GET', 'HEAD'], '/_admin', (c) => c.redirect('/_admin/'))
   // The admin page is part of our copy of the app (admin.html, js/admin.js, css/admin.css). Like the app's
   // page it is never cached, so it always names the current scripts.
@@ -415,16 +413,11 @@ export function createApp(deps: Deps) {
     return c.html(html, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': PAGE_CSP })
   })
 
-  // The app's page, with our platform script added before the app starts (as the app's own server does).
+  // The app's page. Never cached, so it always names the current scripts.
   const index = async (c: Ctx) => {
     const html = await readFile(join(config.frontendDir, 'index.html'), 'utf8').catch(() => null)
     if (html === null) return c.json({ error: 'The quiz app is not installed on this server.', code: 'no_frontend' }, 503)
-    const marker = html.includes('<!-- QR codes') ? '<!-- QR codes' : '<script'
-    const at = html.indexOf(marker)
-    // The production build already has platform.js in the page
-    const built = html.includes('<script data-platform ')
-    const page = built ? html : at < 0 ? html + PLATFORM_TAG : html.slice(0, at) + PLATFORM_TAG + html.slice(at)
-    return c.html(page, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': PAGE_CSP })
+    return c.html(html, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': PAGE_CSP })
   }
   app.on(['GET', 'HEAD'], '/', index)
   app.on(['GET', 'HEAD'], '/index.html', index)

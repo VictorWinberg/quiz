@@ -1,5 +1,4 @@
-// The admin page (admin.html, served at /_admin/ by the API server, not part of the
-// claude.ai artifact): what is stored on the server, by whom and how much.
+// The admin page (admin.html, served at /_admin/): what is stored on the server, by whom and how much.
 // The server checks on every call that the signed-in host is an admin; this page
 // only shows what it is given and asks the server to block or delete.
 //

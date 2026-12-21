@@ -3,23 +3,19 @@
 import { $ } from './util.js';
 
 /**
- * Connections to the Claude artifact platform, filled in by main.js at start.
- * Any of them can stay null, for example when the viewer is not signed in.
+ * The connection to the quiz server (see api.js), filled in by main.js at start.
+ * Everything stays null if the server cannot be reached.
  */
 export const platform = {
-  db: null,       // shared database (quizzes, games, players)
+  db: null,       // documents on the server (quizzes, games, players)
   user: null,     // who is viewing
-  assets: null,   // file uploads; only Editors get this
-  room: null,     // instant messages between people who have the page open
-  uid: null,      // the viewer's user id
-  canHost: false, // Editors can host and edit quizzes
-  canWrite: null, // Contributors and up can write their own player record
+  assets: null,   // file uploads; only signed-in hosts get this
+  room: null,     // instant nudges between the host and the players of a game
+  uid: null,      // the viewer's id
+  canHost: false, // signed-in hosts can make and host quizzes
 };
 
-/**
- * What the viewer is doing on this page. Kept across a page update
- * (see the hot-reload snapshot in main.js).
- */
+/** What the viewer is doing on this page. */
 export const ui = {
   view: 'home',   // 'home' | 'edit' | 'host' | 'play'
   draft: null,    // quiz being edited

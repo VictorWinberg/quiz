@@ -14,7 +14,7 @@ import { $, assetUrl, escapeHtml } from './util.js';
 import { shapeSvg, tileStyle } from './views.js';
 
 const TIME_LIMITS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
-const MAX_SONG_BYTES = 32 * 1024 * 1024; // the artifact's upload limit
+const MAX_SONG_BYTES = 32 * 1024 * 1024; // the server's upload limit
 
 export function openEditor(quiz) {
   ui.draft = quiz;
@@ -321,7 +321,7 @@ async function shrinkImage(file) {
 }
 
 async function uploadPicture(index, file) {
-  if (!platform.assets) return setMessage('Picture upload needs Editor access to this page.');
+  if (!platform.assets) return setMessage('Sign in as a host to upload pictures.');
   const dropZone = $(`[data-q="${index}"] [data-drop]`);
   if (dropZone) dropZone.innerHTML = 'Uploading picture…';
   try {
@@ -336,7 +336,7 @@ async function uploadPicture(index, file) {
 }
 
 async function uploadSong(index, file) {
-  if (!platform.assets) return setMessage('Song upload needs Editor access to this page.');
+  if (!platform.assets) return setMessage('Sign in as a host to upload songs.');
   if (file.type && file.type !== 'video/mp4') return setMessage('Pick an MP4 video file.');
   if (file.size > MAX_SONG_BYTES) return setMessage('That file is over 32 MB. Trim or compress it first.');
 

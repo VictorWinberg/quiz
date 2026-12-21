@@ -1,8 +1,8 @@
-# How the server stands in for the Claude artifact platform
+# What the server allows
 
-The quiz-night app (in `frontend/`) talks to one object, `window.claude`, with four parts: `db`, `user`, `assets` and `room`. On claude.ai, Claude provides it. Here, `platform/platform.js` provides it on top of this server's `/api/` calls. The app's code is the same in both places, apart from the host sign-in section described at the end.
+The app (in `frontend/`) reaches the server only through `frontend/js/api.js`, which calls `/api/`. It offers the app four things: `db` (documents), `user` (identity and sign-in), `assets` (uploads) and `room` (nudges between host and players).
 
-The app trusts the platform to keep data apart. On this server those rules are enforced in `api/src/store.ts`, never in the browser.
+The game logic runs in the browser, so the server's job is to keep data apart. The rules below are enforced in `api/src/store.ts`, never in the browser.
 
 ## Who is who
 
@@ -36,17 +36,6 @@ Hosts only. JPEG, PNG, GIF, WebP and MP4, recognised from the file's bytes. Serv
 
 The app scores games in the host's browser and measures answer time on each phone. A player can therefore send a faster time than the truth. Right answers and other players' answers are not readable by players.
 
-## Differences from the quiz-night repo
+## Where the app came from
 
-`frontend/` is a copy of the quiz-night app with two changes. First, the "Host login" box with an admin password is replaced by a host sign-in section (`#hostLogin` and `#hostOut` in `index.html`, `showHostLogin()` in `js/main.js`, styles in `css/home.css`). The page calls two extra functions on `user`:
-
-- `user.renderLogin(slot, onStatus)` draws the Google button and reloads the page after sign-in.
-- `user.profile()` returns `{ email, admin }` for the signed-in host.
-
-Second, it has an admin page: `admin.html`, `js/admin.js` and `css/admin.css`. The API server serves it at `/_admin/`; it is not part of the claude.ai artifact. It calls `/api/admin/*` directly and reuses the app's `base.css`, `util.js`, `quiz.js` and `views.js`.
-
-Compared with the app's own `server/platform.js` (not used here):
-
-- Cookie identity instead of a token in `localStorage`.
-- Google sign-in instead of a shared admin password.
-- Watches are registered with the server, instead of every browser hearing about every change.
+`frontend/` started as a copy of the [quiz-night](https://github.com/AmeliaLinnePin/quiz-night) app, which runs as a Claude artifact and talks to a `window.claude` object. Here that layer is the module `js/api.js`, the password box is a Google sign-in section, there is an admin page (`admin.html`, served at `/_admin/`), and the code for claude.ai and for the app's own Python server is removed. Changes from that repo can still be merged with `git subtree pull`, but expect conflicts in `js/main.js`, `js/state.js`, `js/util.js` and `index.html`.

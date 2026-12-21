@@ -15,14 +15,13 @@ RUN npm run build && npm run build:web
 
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data NODE_NO_WARNINGS=1 \
-    FRONTEND_DIR=/app/frontend PLATFORM_DIR=/app/platform ADMIN_DIR=/app/admin
+    FRONTEND_DIR=/app/frontend PLATFORM_DIR=/app/platform
 WORKDIR /app
 # The bundle is self-contained: no node_modules needed at runtime.
 COPY --from=build --chown=node:node /src/api/dist/server.cjs ./server.cjs
 # Only the built app. Its sources and its own server/ folder are not in the image.
 COPY --from=build /src/web-dist ./frontend
 COPY platform ./platform
-COPY admin ./admin
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 3000

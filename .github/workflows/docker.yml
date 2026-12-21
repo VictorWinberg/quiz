@@ -6,14 +6,12 @@ on:
     paths:
       - api/**
       - platform/**
-      - admin/**
       - frontend/**
       - .github/workflows/docker.yml
   pull_request:
     paths:
       - api/**
       - platform/**
-      - admin/**
       - frontend/**
       - .github/workflows/docker.yml
   workflow_dispatch:

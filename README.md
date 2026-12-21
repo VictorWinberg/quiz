@@ -2,10 +2,9 @@
 
 Runs [quiz-night](https://github.com/AmeliaLinnePin/quiz-night), a live multiplayer quiz, on a Raspberry Pi at `https://quiz.codies.se`.
 
-- `frontend/`: our copy of the quiz-night app (a git subtree of that repo), with our own host sign-in section. Its `server/` folder is not used here.
+- `frontend/`: our copy of the quiz-night app (a git subtree of that repo), with our own host sign-in section and the admin page (`/_admin/`: what is stored and by whom). Its `server/` folder is not used here.
 - `platform/platform.js`: gives the app the interface it gets from Claude on claude.ai, backed by this server.
 - `api/`: the server. Node 22, TypeScript, SQLite. Documents with access rules, Google sign-in for hosts, uploads with limits, live updates.
-- `admin/`: a page showing what is stored and by whom (`/_admin/`).
 - `docs/platform.md`: the access rules and how the pieces fit.
 - `deploy/pi/`: the Pi stack and how to set it up.
 
@@ -21,7 +20,7 @@ Open http://localhost:3000. With `DEV_AUTH=1` the "Host login" box offers a sign
 
 ## Production build
 
-In development the server serves `frontend/` as it is. The Docker image instead holds a built copy, made by `api/scripts/build-web.mjs` with esbuild: one minified script and one stylesheet, each with a hash of its content in the file name (`assets/main-3F9A1C2B.js`). Those files are cached forever, and the page itself is never cached, so a deploy cannot mix old scripts with a new page.
+In development the server serves `frontend/` as it is. The Docker image instead holds a built copy, made by `api/scripts/build-web.mjs` with esbuild: one minified script and one stylesheet for the app and the same for the admin page, each with a hash of its content in the file name (`assets/main-3F9A1C2B.js`). Those files are cached forever, and the page itself is never cached, so a deploy cannot mix old scripts with a new page.
 
 ```bash
 cd api && npm run build:web

@@ -19,6 +19,16 @@ cd api && cp .env.example .env && npm install && npm run dev
 
 Open http://localhost:3000. With `DEV_AUTH=1` the "Host login" box offers a sign-in without Google.
 
+## Production build
+
+In development the server serves `frontend/` as it is. The Docker image instead holds a built copy, made by `api/scripts/build-web.mjs` with esbuild: one minified script and one stylesheet, each with a hash of its content in the file name (`assets/main-3F9A1C2B.js`). Those files are cached forever, and the page itself is never cached, so a deploy cannot mix old scripts with a new page.
+
+```bash
+cd api && npm run build:web
+```
+
+writes the build to `web-dist/`. To run the server on it: `FRONTEND_DIR=../web-dist npm run dev`.
+
 ## Test
 
 ```bash

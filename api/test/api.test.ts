@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { ADMIN, game, PNG, quiz, startTestServer, wait } from './helpers.ts'
 
@@ -18,6 +22,10 @@ describe('pages and files', () => {
     assert.equal((await s.raw('/_standalone/platform.js')).status, 200)
     assert.equal((await s.raw('/js/main.js')).headers.get('content-type'), 'text/javascript; charset=utf-8')
     assert.equal((await s.raw('/_admin/')).status, 200)
+    // Code is never served from a cache without asking the server first.
+    for (const path of ['/js/main.js', '/css/base.css', '/_standalone/platform.js']) {
+      assert.equal((await s.raw(path)).headers.get('cache-control'), 'private, no-cache', path)
+    }
   })
 
   it('serves nothing outside the app folders', async () => {
@@ -36,6 +44,36 @@ describe('pages and files', () => {
     await full.arrayBuffer()
     const again = await s.raw('/css/base.css', { headers: { 'if-none-match': full.headers.get('etag')! } })
     assert.equal(again.status, 304)
+  })
+})
+
+describe('production build', () => {
+  let s: Server
+  let out: string
+  before(async () => {
+    out = mkdtempSync(join(tmpdir(), 'quiz-web-'))
+    execFileSync(process.execPath, ['scripts/build-web.mjs', out], { stdio: 'pipe' })
+    s = await startTestServer({ FRONTEND_DIR: out })
+  })
+  after(async () => {
+    await s.cleanup()
+    rmSync(out, { recursive: true, force: true })
+  })
+
+  it('serves a page whose scripts and styles have hashed names and can be cached forever', async () => {
+    const html = await (await s.raw('/')).text()
+    const files = [...html.matchAll(/(?:src|href)="(assets\/[\w-]+-[A-Z0-9]{8}\.(?:js|css))"/g)].map((m) => m[1])
+    assert.equal(files.length, 4, html)
+    assert.ok(!html.includes('/_standalone/platform.js') && !html.includes('js/main.js') && !html.includes('css/base.css'))
+    for (const file of files) {
+      const res = await s.raw('/' + file)
+      assert.equal(res.status, 200, file)
+      assert.equal(res.headers.get('cache-control'), 'public, max-age=31536000, immutable', file)
+      await res.arrayBuffer()
+    }
+    // Sample pictures keep their names; the unbuilt sources are not there.
+    assert.equal((await s.raw('/img/flag.svg')).status, 200)
+    assert.equal((await s.raw('/js/main.js')).status, 404)
   })
 })
 

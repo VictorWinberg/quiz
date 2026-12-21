@@ -11,7 +11,8 @@ import type { WatchSpec } from './store.ts'
 
 const SMALL_JSON = 16 * 1024
 // What the quiz-night app is served from. Nothing else in its repository is reachable.
-const FRONTEND_DIRS = ['css', 'js', 'img', 'fonts', 'vendor']
+// 'assets' exists in the production build only (scripts/build-web.mjs): files named after their content.
+const FRONTEND_DIRS = ['css', 'js', 'img', 'fonts', 'vendor', 'assets']
 const PLATFORM_TAG = '<script src="/_standalone/platform.js"></script>\n'
 // The page may load its own files and Google's sign-in button, nothing else.
 const PAGE_CSP = [
@@ -395,7 +396,12 @@ export function createApp(deps: Deps) {
 
   const staticFile = async (c: Ctx, root: string, path: string) => {
     const file = safePath(root, path)
-    const response = file && (await sendFile(c.req.raw, file, { headers: { 'X-Content-Type-Options': 'nosniff' } }))
+    // Code must be checked with the server on every load ("no-cache"; a 304 when unchanged), so a deploy
+    // never leaves a browser running old scripts against a new page. "private" keeps Cloudflare from
+    // caching it and from replacing this header with its own four-hour browser cache time.
+    // Files of the production build carry a hash of their content in the name and never change.
+    const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : /\.(js|css|html)$/.test(path) ? 'private, no-cache' : 'no-cache'
+    const response = file && (await sendFile(c.req.raw, file, { cache, headers: { 'X-Content-Type-Options': 'nosniff' } }))
     return response || c.json({ error: 'Not found', code: 'not_found' }, 404)
   }
 
@@ -413,7 +419,9 @@ export function createApp(deps: Deps) {
     if (html === null) return c.json({ error: 'The quiz app is not installed on this server.', code: 'no_frontend' }, 503)
     const marker = html.includes('<!-- QR codes') ? '<!-- QR codes' : '<script'
     const at = html.indexOf(marker)
-    const page = at < 0 ? html + PLATFORM_TAG : html.slice(0, at) + PLATFORM_TAG + html.slice(at)
+    // The production build already has platform.js in the page
+    const built = html.includes('<script data-platform ')
+    const page = built ? html : at < 0 ? html + PLATFORM_TAG : html.slice(0, at) + PLATFORM_TAG + html.slice(at)
     return c.html(page, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': PAGE_CSP })
   }
   app.on(['GET', 'HEAD'], '/', index)

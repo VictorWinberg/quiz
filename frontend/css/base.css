@@ -35,10 +35,6 @@
   --badbg: #FBE9E4;
 }
 
-/* Claude can force light or dark mode on the page */
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
-
 * {
   box-sizing: border-box;
   min-width: 0;

@@ -2,10 +2,9 @@
 
 Runs [quiz-night](https://github.com/AmeliaLinnePin/quiz-night), a live multiplayer quiz, on a Raspberry Pi at `https://quiz.codies.se`.
 
-- `frontend/`: our copy of the quiz-night app (a git subtree of that repo), with our own host sign-in section and the admin page (`/_admin/`: what is stored and by whom). Its `server/` folder is not used here.
-- `platform/platform.js`: gives the app the interface it gets from Claude on claude.ai, backed by this server.
+- `frontend/`: our copy of the quiz-night app (a git subtree of that repo), with our own host sign-in section and the admin page (`/_admin/`: what is stored and by whom).
 - `api/`: the server. Node 22, TypeScript, SQLite. Documents with access rules, Google sign-in for hosts, uploads with limits, live updates.
-- `docs/platform.md`: the access rules and how the pieces fit.
+- `docs/api.md`: the access rules and how the pieces fit.
 - `deploy/pi/`: the Pi stack and how to set it up.
 
 Hosting needs a Google sign-in with a `@pinmeto.com` account. Joining a game needs only the code.
@@ -46,6 +45,6 @@ Pushing to `main` builds the image. The Pi pulls it itself; this repository hold
 git subtree pull --prefix=frontend https://github.com/AmeliaLinnePin/quiz-night.git main --squash
 ```
 
-Expect conflicts in the files changed here: `frontend/index.html`, `frontend/js/main.js` (`showHostLogin`) and `frontend/css/home.css` (host sign-in).
+Expect conflicts: this copy no longer runs on claude.ai, and `js/main.js`, `js/state.js`, `js/util.js`, `index.html` and `css/home.css` differ from that repo. See `docs/api.md`.
 
 Commits and pull request titles follow Conventional Commits (`feat:`, `fix:`, `chore:`).

@@ -9,19 +9,17 @@ COPY api/package.json api/package-lock.json ./
 RUN npm ci
 COPY api/ ./
 COPY frontend/ ../frontend/
-COPY platform/ ../platform/
 # The server as one file, and the app as minified files with hashed names (../web-dist)
 RUN npm run build && npm run build:web
 
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data NODE_NO_WARNINGS=1 \
-    FRONTEND_DIR=/app/frontend PLATFORM_DIR=/app/platform
+    FRONTEND_DIR=/app/frontend
 WORKDIR /app
 # The bundle is self-contained: no node_modules needed at runtime.
 COPY --from=build --chown=node:node /src/api/dist/server.cjs ./server.cjs
 # Only the built app. Its sources and its own server/ folder are not in the image.
 COPY --from=build /src/web-dist ./frontend
-COPY platform ./platform
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 3000

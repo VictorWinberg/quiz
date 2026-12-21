@@ -59,8 +59,8 @@ export async function joinGame(code, name, rejoining) {
   if (!rejoining) {
     try {
       await db.doc('players/' + uid).set(me);
-    } catch {
-      return showError('You can see this quiz but cannot join it. Ask the quiz owner to share the page with you as Contributor.');
+    } catch (error) {
+      return showError(error?.message || 'Could not join the game. Try again.');
     }
   } else {
     const saved = await db.doc('players/' + uid).get().catch(() => null);

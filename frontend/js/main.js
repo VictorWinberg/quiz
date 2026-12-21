@@ -1,42 +1,34 @@
-// Starts the app: connects to the Claude artifact platform, wires up every
+// Starts the app: connects to the quiz server, wires up every
 // screen, and offers to continue a game after a reload.
 
 import { initAvatarMaker } from './avatars.js';
-import { initEditor, openEditor } from './editor.js';
+import { initEditor } from './editor.js';
 import { initHome, setQuizzes } from './home.js';
 import { host, hostQuiz, initHost, setPlayers } from './host.js';
 import { initPlayer, joinGame, player, setGame } from './player.js';
+import { connectToServer } from './api.js';
 import { platform, ui } from './state.js';
 import { $ } from './util.js';
 
 const RESUME_WINDOW_MS = 3 * 60 * 60 * 1000; // offer to continue games from the last 3 hours
 
-// ---------- Platform connection ----------
+// ---------- Server connection ----------
 
 /**
- * Connects to the platform features this page declares: the shared database,
- * the viewer's identity, file uploads and the room for instant nudges.
- * Each one can be missing (for example when not signed in); the page then
- * explains what the viewer can't do.
+ * Connects to the quiz server: the database, who is viewing, file uploads
+ * (hosts only) and the room for instant nudges.
  */
 async function connect() {
-  const names = ['db', 'user', 'assets', 'room'];
-  const features = await Promise.all(names.map((name) => window.claude?.use?.(name).catch(() => null) ?? null));
-  [platform.db, platform.user, platform.assets, platform.room] = features;
+  const server = await connectToServer().catch(() => null);
+  if (!server) {
+    $('#roleNote').textContent = 'Cannot reach the quiz server. Check your connection, then reload.';
+    return;
+  }
+  Object.assign(platform, server);
 
   const { db, user, room } = platform;
-  platform.uid = (await user?.id?.()) ?? null;
-  platform.canHost = !!(await user?.canEdit?.());
-  platform.canWrite = (await user?.can?.('data.write')) ?? null;
-
-  const note = $('#roleNote');
-  if (!db) {
-    note.textContent = window.claude?.standalone
-      ? 'Cannot reach the quiz server. Check that it is running, then reload.'
-      : 'Sign in to claude.ai to join or host a quiz.';
-  } else if (platform.canWrite === false && !platform.canHost) {
-    note.textContent = 'You can view this page but not join games. Ask the quiz owner to share it with you as Contributor.';
-  }
+  platform.uid = await user.id();
+  platform.canHost = await user.canEdit();
 
   if (db && platform.canHost) watchQuizzes();
 
@@ -56,16 +48,15 @@ async function connect() {
   }
 
   if (db && platform.uid) offerToResume();
-  if (user?.renderLogin) showHostLogin();
+  showHostLogin();
 }
 
-// ---------- Host sign-in (self-hosted version only) ----------
+// ---------- Host sign-in ----------
 
 /**
- * On claude.ai, Editors can host and nobody signs in here. When self-hosted,
- * the platform brings its own sign-in: user.renderLogin(slot, onStatus) draws
- * the sign-in button and reloads the page once the host is signed in, so
- * every part of the app starts again with the new access.
+ * Hosts sign in with Google. user.renderLogin(slot, onStatus) draws the button
+ * and reloads the page once the host is signed in, so every part of the app
+ * starts again with the new access.
  */
 async function showHostLogin() {
   const { user } = platform;
@@ -178,12 +169,8 @@ function readJoinCodeFromLink() {
   if (ui.view === 'home') $('#jName').focus();
 }
 
-/**
- * Runs once the page is ready. `saved` is what the page kept from before a
- * page update (see the snapshot below), so an open editor and half-typed
- * join form survive it. The key names are kept as they were.
- */
-function start(saved) {
+/** Runs once, when the page has loaded. */
+function start() {
   initAvatarMaker();
   initHome();
   initEditor();
@@ -196,26 +183,9 @@ function start(saved) {
   });
   $('#resumeNo').addEventListener('click', () => $('#resume').classList.add('hide'));
 
-  if (saved?.jCode) $('#jCode').value = ui.joinCode = saved.jCode;
-  if (saved?.jName) $('#jName').value = ui.joinName = saved.jName;
-  if (saved?.view === 'edit' && saved.draft) {
-    openEditor(saved.draft);
-    ui.dirty = !!saved.dirty;
-  }
-
   addEventListener('hashchange', readJoinCodeFromLink);
   readJoinCodeFromLink();
   connect();
 }
 
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({
-  view: ui.view,
-  draft: ui.view === 'edit' ? ui.draft : null,
-  dirty: ui.dirty,
-  jCode: ui.joinCode,
-  jName: ui.joinName,
-}));
-
-if (hot?.ready) hot.ready(start);
-else start(hot?.data ?? {});
+start();

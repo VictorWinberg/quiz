@@ -1,0 +1,177 @@
+/*
+ * Base styles: brand colours, typography, buttons and form fields.
+ * Every other stylesheet builds on the variables defined here.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* PinMeTo brand colours */
+  --navy: #000050;
+  --blue: #3399FF;
+  --orange: #FF8854;
+  --lb: #BBD9FA;   /* light blue */
+  --lg: #F2F3F4;   /* light grey */
+  --grey: #333333;
+
+  /* Page colours, switching with the viewer's light or dark mode */
+  --bg: light-dark(#F2F3F4, #000050);
+  --panel: light-dark(#FFFFFF, #000050);
+  --ink: light-dark(#000050, #FFFFFF);
+  --sub: light-dark(#333333, #BBD9FA);
+  --line: light-dark(#BBD9FA, #3399FF);
+
+  /* Answer tile colours (--t) and the text colour on each (--k).
+     Themes overwrite these on the game screens. */
+  --t0: #FF8854; --k0: #000050;
+  --t1: #3399FF; --k1: #000050;
+  --t2: #BBD9FA; --k2: #000050;
+  --t3: #FFFFFF; --k3: #000050;
+
+  /* Status colours for right and wrong */
+  --good: #256B43;
+  --goodbg: #E7F1E9;
+  --bad: #B04324;
+  --badbg: #FBE9E4;
+}
+
+/* Claude can force light or dark mode on the page */
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 Montserrat, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.08;
+  font-weight: 900;
+}
+
+/* ---------- Buttons ---------- */
+
+button, input, select {
+  font: inherit;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-weight: 800;
+  background: var(--blue);
+  color: var(--navy);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.tile:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+/* Outlined button that takes the colour of its surroundings */
+button.ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+button.big {
+  font-size: 20px;
+  min-height: 56px;
+  padding: 12px 28px;
+}
+
+/* ---------- Form fields ---------- */
+
+input, select {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 8px 12px;
+  width: 100%;
+}
+
+textarea {
+  font: inherit;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 8px 12px;
+  width: 100%;
+  resize: vertical;
+}
+
+label {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ---------- Layout helpers ---------- */
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hide {
+  display: none !important;
+}
+
+/* Status line under forms */
+.msg {
+  min-height: 24px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.msg.err {
+  color: light-dark(var(--bad), #FF8854);
+}
+
+.note {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.empty {
+  color: var(--sub);
+  padding: 24px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  text-align: center;
+}
+
+/* Turn off all motion for people who ask for less of it */
+@media (prefers-reduced-motion: reduce) {
+  .fx, .confetti { display: none; }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

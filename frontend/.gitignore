@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+# Database, uploads and admin password of a self-hosted server
+data/

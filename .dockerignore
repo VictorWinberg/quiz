@@ -3,4 +3,6 @@
 **/data
 **/.env
 .git
-web
+frontend/.git
+frontend/server
+frontend/data

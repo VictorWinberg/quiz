@@ -1,6 +1,6 @@
 # How the server stands in for the Claude artifact platform
 
-The quiz-night app (in `frontend/`) talks to one object, `window.claude`, with four parts: `db`, `user`, `assets` and `room`. On claude.ai, Claude provides it. Here, `platform/platform.js` provides it on top of this server's `/api/` calls. The app's own code is the same in both places.
+The quiz-night app (in `frontend/`) talks to one object, `window.claude`, with four parts: `db`, `user`, `assets` and `room`. On claude.ai, Claude provides it. Here, `platform/platform.js` provides it on top of this server's `/api/` calls. The app's code is the same in both places, apart from the host sign-in section described at the end.
 
 The app trusts the platform to keep data apart. On this server those rules are enforced in `api/src/store.ts`, never in the browser.
 
@@ -36,8 +36,15 @@ Hosts only. JPEG, PNG, GIF, WebP and MP4, recognised from the file's bytes. Serv
 
 The app scores games in the host's browser and measures answer time on each phone. A player can therefore send a faster time than the truth. Right answers and other players' answers are not readable by players.
 
-## Differences from the app's own `server/platform.js`
+## Differences from the quiz-night repo
+
+`frontend/` is a copy of the quiz-night app with one change: the "Host login" box with an admin password is replaced by a host sign-in section (`#hostLogin` and `#hostOut` in `index.html`, `showHostLogin()` in `js/main.js`, styles in `css/home.css`). The page calls two extra functions on `user`:
+
+- `user.renderLogin(slot, onStatus)` draws the Google button and reloads the page after sign-in.
+- `user.profile()` returns `{ email, admin }` for the signed-in host.
+
+Compared with the app's own `server/platform.js` (not used here):
 
 - Cookie identity instead of a token in `localStorage`.
-- Google sign-in instead of a shared admin password. `user.renderLogin(element)` draws the button. Until the app calls it, `platform.js` places the button in the app's "Host login" box itself.
+- Google sign-in instead of a shared admin password.
 - Watches are registered with the server, instead of every browser hearing about every change.

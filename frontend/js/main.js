@@ -56,35 +56,39 @@ async function connect() {
   }
 
   if (db && platform.uid) offerToResume();
-  if (user?.login) showHostLogin();
+  if (user?.renderLogin) showHostLogin();
 }
 
-// ---------- Host login (self-hosted version only) ----------
+// ---------- Host sign-in (self-hosted version only) ----------
 
 /**
- * On claude.ai, Editors can host. When self-hosted, the host logs in with the
- * admin password instead. The page reloads afterwards so every part of the
- * app starts again with the new access.
+ * On claude.ai, Editors can host and nobody signs in here. When self-hosted,
+ * the platform brings its own sign-in: user.renderLogin(slot, onStatus) draws
+ * the sign-in button and reloads the page once the host is signed in, so
+ * every part of the app starts again with the new access.
  */
-function showHostLogin() {
-  $(platform.canHost ? '#adminOut' : '#adminForm').classList.remove('hide');
+async function showHostLogin() {
+  const { user } = platform;
 
-  $('#adminForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const message = $('#adminMsg');
-    message.className = 'msg';
-    message.textContent = 'Checking…';
-    try {
-      await platform.user.login($('#adminPw').value);
-      location.reload();
-    } catch (error) {
-      message.className = 'msg err';
-      message.textContent = error.status === 403 ? 'Wrong password.' : 'Could not reach the server.';
-    }
-  });
+  if (!platform.canHost) {
+    const message = $('#hostLoginMsg');
+    $('#hostLogin').classList.remove('hide');
+    const info = await user
+      .renderLogin($('#hostLoginSlot'), (text, isError) => {
+        message.className = isError ? 'msg err' : 'msg';
+        message.textContent = text;
+      })
+      .catch(() => null);
+    if (info?.note) $('#hostLoginNote').textContent = info.note;
+    return;
+  }
 
+  const profile = await user.profile?.().catch(() => null);
+  if (profile?.email) $('#hostWho').textContent = 'Signed in as ' + profile.email;
+  if (profile?.admin) $('#hostAdmin').classList.remove('hide');
+  $('#hostOut').classList.remove('hide');
   $('#logoutBtn').addEventListener('click', async () => {
-    await platform.user.logout().catch(() => {});
+    await user.logout().catch(() => {});
     location.reload();
   });
 }

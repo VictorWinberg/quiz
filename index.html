@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz night</title>
+<meta name="claude:search" content="A live multiplayer quiz game in the style of a classroom quiz show. A host builds quizzes with photo questions such as who is this person, with two to eight answers and one or more correct, then hosts a game that players join with a six digit code. Faster correct answers earn more points and a leaderboard shows after each question. The lobby shows a QR code for joining. Questions can also play a song clip from an uploaded MP4 on the host screen, with or without the video, and players can tap Play song to hear it on their phone. Themes can add snow, confetti, hearts, autumn leaves, bubbles or twinkling stars, and the leaderboard shows a bar for each player. Players make a small cartoon avatar: a person, cat, dog, cucumber, frog, robot, ghost, bear, alien, pizza, unicorn, donut, cactus, fox or penguin, with skin or fur colour, hair, eyes, mouth, a hat or accessory and a background. Demo modes run a game with simulated players, either as the host screen or as a player. Each quiz can have its own colour theme, such as Christmas with falling snow, Winter, Halloween, Summer or Party, or custom colours. Quizzes can include info slides with text and pictures, and the game ends with a random draw of who hosts the next quiz and a confetti celebration. Navy stage with orange, blue and light blue answer tiles marked by shapes.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/avatars.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+
+<section id="vHome">
+  <div id="resume" class="banner hide"><div class="wrap"><span id="resumeTxt"></span><span><button id="resumeGo">Continue</button> <button id="resumeNo" class="ghost">Dismiss</button></span></div></div>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Quiz night</h1>
+        <p>Join a live quiz with the game code on the host's screen. Quick right answers score the most points.</p>
+        <p class="demo"><select id="demoQuiz" class="hide" aria-label="Quiz for the demo"></select><button class="ghost" id="demoBtn">Watch a demo game</button><button class="ghost" id="demoPlay">Try it as a player</button> <span>No one else needed: simulated players join and answer.</span></p>
+        <form class="join" id="joinForm" autocomplete="off">
+          <h2>Join a game</h2>
+          <label for="jCode">Game code</label>
+          <input id="jCode" inputmode="numeric" maxlength="6" placeholder="000000">
+          <label for="jName">Your nickname</label>
+          <input id="jName" maxlength="20" placeholder="Nickname">
+          <div class="avrow"><span id="avPrev"></span><span class="avbtns"><button type="button" class="ghost" id="avEdit" aria-expanded="false" aria-controls="avPanel">Make your avatar</button><button type="button" class="ghost" id="avShuf">Shuffle</button></span></div>
+          <div id="avPanel" class="avpanel hide"></div>
+          <button type="submit" id="jBtn">Join</button>
+          <div class="msg" id="jMsg"></div>
+        </form>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div>
+        <div class="face">?</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="rules">
+      <div><b>Up to 1000 points</b><span>A right answer scores more the faster you give it. Wrong answers score nothing.</span></div>
+      <div><b>Pick one or pick all</b><span>Some questions accept any of several right answers. Others ask you to pick every right one, with partial points.</span></div>
+      <div><b>2 to 8 answers</b><span>Each answer has its own colour and shape, so it is easy to spot on any screen.</span></div>
+    </div>
+    <div class="sec hide" id="mine">
+      <div class="sechead"><h2>Your quizzes</h2><button id="newQuiz">New quiz</button></div>
+      <div class="quizzes" id="qzList"><div class="empty">Loading quizzes…</div></div>
+    </div>
+    <p class="note sec" id="roleNote"></p>
+    <!-- Self-hosted version only: the host unlocks editing with the admin password -->
+    <form class="sec admin hide" id="adminForm">
+      <h2>Host login</h2>
+      <p class="note">Enter the admin password to make and host quizzes.</p>
+      <div class="adminrow"><input type="password" id="adminPw" autocomplete="current-password" aria-label="Admin password" placeholder="Admin password"><button type="submit">Log in</button></div>
+      <p class="msg" id="adminMsg"></p>
+    </form>
+    <p class="sec admin hide" id="adminOut"><button type="button" class="ghost" id="logoutBtn">Log out of hosting</button></p>
+  </div>
+</section>
+
+<section id="vEdit" class="hide">
+  <div class="edbar"><div class="wrap">
+    <button class="ghost" data-act="back">Back</button>
+    <input id="eTitle" data-f="title" placeholder="Quiz title" aria-label="Quiz title">
+    <button class="save" data-act="save">Save quiz</button>
+    <div class="msg" id="eMsg"></div>
+  </div></div>
+  <div class="wrap">
+    <div class="themebox" id="themeBox"></div>
+    <div class="qs" id="qs"></div>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" class="hide"><input type="file" id="songIn" accept="video/mp4" class="hide">
+</section>
+
+<section id="vHost" class="stage hide">
+  <div class="stbar"><span class="code" id="hCode"></span><span id="hTitle"></span><button id="hEnd">End game</button></div>
+  <div class="stmain" id="hMain"></div>
+</section>
+
+<section id="vPlay" class="stage hide">
+  <div class="stbar"><span class="code" id="pName"></span><span id="pScore"></span><button id="pLeave">Leave</button></div>
+  <div class="stmain" id="pMain"></div>
+</section>
+
+<!-- QR codes for the join link -->
+<script src="vendor/qrcode.min.js"></script>
+<!-- The app. See README.md for how the files fit together. -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

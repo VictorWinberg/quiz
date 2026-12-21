@@ -1,0 +1,663 @@
+/*
+ * Game screens ("stage"): the host's big screen and the players' phones.
+ * Colours come from the quiz theme through these variables, which
+ * js/themes.js sets on the element:
+ *   --sbg   stage background      --sink   text on the background
+ *   --sacc  accent colour         --sacck  text on the accent
+ *   --ssub  dimmer text (mixed from the two above)
+ */
+
+.stage,
+.tprev {
+  --sbg: #000050;
+  --sink: #FFFFFF;
+  --sacc: #FF8854;
+  --sacck: #000050;
+  --ssub: color-mix(in srgb, var(--sink) 72%, var(--sbg));
+  background: var(--sbg);
+  color: var(--sink);
+  position: relative;
+  overflow: hidden;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Keep content above the effect layer */
+.stbar,
+.stmain {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Top bar ---------- */
+
+.stbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid color-mix(in srgb, var(--sink) 25%, transparent);
+}
+
+.stbar .code {
+  font-weight: 900;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stbar .code b {
+  color: var(--sacc);
+  letter-spacing: .12em;
+}
+
+.stbar button {
+  background: transparent;
+  color: var(--sink);
+  box-shadow: inset 0 0 0 2px var(--ssub);
+  min-height: 40px;
+  padding: 6px 14px;
+}
+
+/* ---------- Main area and footer buttons ---------- */
+
+.stmain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.stfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stfoot button,
+.result button,
+.submitrow button {
+  background: var(--sacc);
+  color: var(--sacck);
+}
+
+.submitrow {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- Lobby ---------- */
+
+.lobby {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 16px;
+  align-content: center;
+}
+
+.lobby .bigcode {
+  font-size: clamp(56px, 14vw, 140px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: var(--sacc);
+  line-height: 1;
+}
+
+.lobby p {
+  color: var(--ssub);
+  font-size: 18px;
+  margin: 0;
+}
+
+.joinbox {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.qr {
+  background: #fff;
+  border-radius: 16px;
+  padding: 8px;
+  width: clamp(150px, 22vw, 230px);
+  line-height: 0;
+}
+
+.qr svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Player name chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 900px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--navy);
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  font-weight: 800;
+  animation: pop .3s ease-out;
+}
+
+@keyframes pop {
+  from { transform: scale(.6); opacity: 0; }
+}
+
+/* ---------- Question ---------- */
+
+.qhead {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--ssub);
+  font-weight: 700;
+}
+
+.timer {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--sacc);
+  color: var(--sacck);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 900;
+  flex: none;
+}
+
+/* Last five seconds */
+.timer.low {
+  background: #fff;
+  color: #000050;
+}
+
+.qtitle {
+  font-size: clamp(24px, 4vw, 44px);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  text-align: center;
+  color: var(--ssub);
+  font-weight: 700;
+}
+
+.qpic {
+  display: flex;
+  justify-content: center;
+}
+
+.qpic img {
+  max-width: 100%;
+  max-height: 40vh;
+  border-radius: 16px;
+  border: 4px solid #fff;
+  background: #fff;
+}
+
+/* ---------- Song playback ---------- */
+
+/* Holds the <video> element, which moves between renders so it keeps playing */
+.mslot {
+  display: flex;
+  justify-content: center;
+}
+
+.mslot .mvid {
+  max-width: 100%;
+  max-height: 42vh;
+  border-radius: 16px;
+  border: 4px solid #fff;
+  background: #000;
+}
+
+/* Sound only: the video is in the page but not visible */
+.mvid.hid {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+}
+
+/* Music note shown when the video is hidden and there is no picture */
+.mnote {
+  display: grid;
+  place-items: center;
+  width: min(30vh, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sacc) 20%, transparent);
+  color: var(--sacc);
+  margin: 0 auto;
+}
+
+.mnote svg {
+  width: 50%;
+  height: 50%;
+}
+
+.mnote.on svg {
+  animation: beat .9s ease-in-out infinite;
+}
+
+@keyframes beat {
+  50% { transform: scale(1.12); }
+}
+
+/* Play song button on phones */
+.psong {
+  display: flex;
+  justify-content: center;
+}
+
+.songbtn {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--sacc);
+  color: var(--sacck);
+  font-size: 18px;
+  min-height: 52px;
+  padding: 10px 24px;
+  border-radius: 999px;
+}
+
+.songbtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Answer tiles ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+/* --c and --k are set inline to the tile colour and its text colour */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--c);
+  color: var(--k);
+  font-size: clamp(17px, 2.2vw, 24px);
+  font-weight: 800;
+  text-align: left;
+  min-height: 76px;
+  position: relative;
+  width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .3);
+}
+
+.tile svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+button.tile:active {
+  transform: translateY(4px);
+}
+
+/* Picked by this player */
+.tile.sel {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+  outline: 4px solid #fff;
+  outline-offset: 2px;
+}
+
+/* On the answer screen: right answers get a frame, wrong ones fade */
+.tile.right::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 4px solid #fff;
+  border-radius: 18px;
+}
+
+.tile.dim {
+  opacity: .35;
+}
+
+/* How many players picked this answer */
+.tile .cnt {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.tile .bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  background: currentColor;
+  opacity: .5;
+  border-radius: 0 0 0 14px;
+}
+
+/* ---------- Player result ---------- */
+
+.result {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.result .pts {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--sacc);
+}
+
+.result p {
+  margin: 0;
+  color: var(--ssub);
+  font-size: 18px;
+}
+
+.badge {
+  font-size: clamp(32px, 7vw, 64px);
+  font-weight: 900;
+  padding: 18px 32px;
+  border-radius: 20px;
+}
+
+.badge.full,
+.badge.part { background: var(--goodbg); color: var(--good); }
+.badge.none { background: var(--badbg);  color: var(--bad); }
+.badge.wait { background: #fff;          color: var(--navy); }
+
+/* ---------- Scoreboard ---------- */
+
+.board {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.board h2 {
+  font-size: 36px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+/* One row: rank, avatar, name, bar, points gained, total */
+.brow {
+  display: grid;
+  grid-template-columns: auto auto minmax(4.5em, 9em) minmax(0, 1fr) 3.6em 3.4em;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  color: var(--navy);
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brow.me {
+  box-shadow: 0 0 0 4px var(--sacc);
+}
+
+.brow .n {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sacc);
+  color: var(--sacck);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 16px;
+}
+
+.brow .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bar: earlier points solid, the last question's points lighter */
+.brow .bar {
+  height: 18px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sacc) 14%, #fff);
+  overflow: hidden;
+  display: flex;
+}
+
+.brow .bar i {
+  display: block;
+  height: 100%;
+  background: var(--sacc);
+  transform-origin: left;
+  animation: grow .9s ease-out both;
+}
+
+.brow .bar i + i {
+  background: color-mix(in srgb, var(--sacc) 45%, #fff);
+  animation-delay: .5s;
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+
+.brow .up {
+  text-align: right;
+  color: var(--good);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.brow > span:last-child {
+  text-align: right;
+}
+
+/* ---------- Podium ---------- */
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pod {
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+
+.pod .blk {
+  border-radius: 14px 14px 0 0;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.pod b {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.pod span {
+  color: var(--ssub);
+  font-weight: 700;
+}
+
+/* ---------- Info slide ---------- */
+
+.slide {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.slide h2 {
+  font-size: clamp(32px, 6vw, 64px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.slide .body {
+  font-size: clamp(18px, 2.4vw, 26px);
+  white-space: pre-line;
+  max-width: 900px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.slide .qpic img {
+  max-height: 50vh;
+}
+
+/* ---------- Who hosts next: spinning draw, then party ---------- */
+
+.pick {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.reelcard {
+  background: #fff;
+  color: #000050;
+  border-radius: 24px;
+  padding: 24px 40px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: min(100%, 280px);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .3);
+}
+
+.reelcard b {
+  font-size: clamp(24px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+
+.party {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.party h2 {
+  font-size: clamp(32px, 6vw, 64px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.party p {
+  color: var(--ssub);
+  font-size: 20px;
+  margin: 0;
+}
+
+.av.party {
+  width: clamp(120px, 22vw, 190px);
+  height: auto;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  50% { transform: translateY(-18px) rotate(-5deg); }
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation: conf linear infinite;
+}
+
+@keyframes conf {
+  to { transform: translate(var(--dx), 110vh) rotate(var(--r)); }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 500px) {
+  .podium { gap: 6px; }
+  .pod .blk { font-size: 28px; }
+
+  .brow {
+    font-size: 16px;
+    gap: 8px;
+    padding: 10px 12px;
+    grid-template-columns: auto auto minmax(3.5em, 6em) minmax(0, 1fr) 3.2em 3em;
+  }
+
+  .brow .av.sm { width: 30px; height: 30px; }
+  .brow .n { width: 28px; height: 28px; font-size: 14px; }
+}

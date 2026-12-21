@@ -1,7 +1,12 @@
 /*
  * Admin page (admin.html, served at /_admin/ by the API server).
- * Builds on base.css: same colours, buttons and light or dark mode as the app.
+ * Builds on base.css: same colours and buttons as the app.
  */
+
+/* Always light, like the home page: the app's colours switch with light-dark(), so this picks the light ones. */
+:root {
+  color-scheme: light;
+}
 
 body {
   min-height: 100vh;
@@ -17,7 +22,7 @@ body {
 }
 
 a {
-  color: light-dark(#1F6FD1, var(--blue));
+  color: #1F6FD1;
 }
 
 /* ---------- Top bar, like the editor's ---------- */
@@ -104,15 +109,15 @@ a:focus-visible {
 /* Red outline: the page's delete buttons */
 button.danger {
   background: transparent;
-  color: light-dark(var(--bad), #FF9E7A);
+  color: var(--bad);
   box-shadow: inset 0 0 0 2px currentColor;
 }
 
 /* Second click: says plainly what will happen */
 button.danger[data-sure],
 button.ghost[data-sure] {
-  background: light-dark(var(--bad), #FF9E7A);
-  color: light-dark(#fff, var(--navy));
+  background: var(--bad);
+  color: #fff;
   box-shadow: none;
 }
 
@@ -180,7 +185,7 @@ button.ghost[data-sure] {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border: 2px solid light-dark(var(--navy), var(--blue));
+  border: 2px solid var(--navy);
 }
 
 .space span {
@@ -240,7 +245,7 @@ button.ghost[data-sure] {
   min-width: 70px;
   margin-top: 6px;
   border-radius: 99px;
-  background: light-dark(var(--line), rgba(255, 255, 255, .15));
+  background: var(--line);
   overflow: hidden;
 }
 
@@ -335,7 +340,7 @@ button.ghost[data-sure] {
 }
 
 .adtable tbody tr:hover {
-  background: light-dark(#F7F9FC, #0A0A62);
+  background: #F7F9FC;
 }
 
 .adtable a {
@@ -483,7 +488,7 @@ button.ghost[data-sure] {
   background: var(--navy);
   color: #fff;
   font-weight: 900;
-  border: 2px solid light-dark(var(--navy), var(--blue));
+  border: 2px solid var(--navy);
 }
 
 .ibody {
@@ -541,7 +546,7 @@ button.ghost[data-sure] {
 
 .answers li.right {
   opacity: 1;
-  border-color: light-dark(var(--navy), #fff);
+  border-color: var(--navy);
 }
 
 .answers svg {

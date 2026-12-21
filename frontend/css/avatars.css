@@ -1,0 +1,87 @@
+/*
+ * Avatars: sizes for each place they appear, and the avatar maker.
+ */
+
+.av {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: block;
+}
+
+.av.xs  { width: 30px;  height: 30px; }   /* lobby chips, top bar */
+.av.sm  { width: 38px;  height: 38px; }   /* scoreboard rows */
+.av.pd  { width: 64px;  height: 64px; margin: 0 auto; }   /* podium */
+.av.big { width: 110px; height: 110px; }  /* player lobby, host draw */
+
+/* ---------- Avatar maker in the join form ---------- */
+
+.avrow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.avrow .av {
+  width: 64px;
+  height: 64px;
+}
+
+.avbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.avbtns button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+.avpanel {
+  display: grid;
+  gap: 10px;
+  border-top: 2px solid var(--lb);
+  padding-top: 12px;
+}
+
+/* One row of choices, for example "Eyes" */
+.avopt {
+  display: grid;
+  gap: 4px;
+}
+
+.avopt > span {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.avopt > div {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.avopt button {
+  background: var(--lg);
+  padding: 2px;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+
+.avopt button .av {
+  width: 100%;
+  height: 100%;
+}
+
+.avopt button[aria-pressed=true] {
+  background: var(--lb);
+  outline: 3px solid var(--orange);
+}

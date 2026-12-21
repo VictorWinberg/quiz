@@ -1,4 +1,4 @@
-# Quiz night on your own server: the quiz-night app (frontend/, a pinned git submodule) served by a
+# Quiz night on your own server: the quiz-night app (frontend/) served by a
 # Node + SQLite backend (node:sqlite, so no native modules).
 # Built for linux/arm64 (Raspberry Pi) by .github/workflows/docker.yml, with the repo root as context.
 # The build stage runs on the CI machine's own platform (the output is plain JavaScript),

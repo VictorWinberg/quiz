@@ -1,0 +1,414 @@
+/*
+ * Quiz editor: the sticky title bar, question and slide cards,
+ * picture and song upload, and the theme maker.
+ */
+
+/* ---------- Title bar ---------- */
+
+.edbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 0;
+}
+
+.edbar .wrap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.edbar input {
+  flex: 1 1 260px;
+  font-size: 20px;
+  font-weight: 800;
+  background: #fff;
+  color: var(--navy);
+  border-color: #fff;
+}
+
+.edbar .msg {
+  flex-basis: 100%;
+  color: var(--lb);
+}
+
+.edbar .save {
+  background: var(--orange);
+  color: var(--navy);
+}
+
+/* ---------- Question and slide cards ---------- */
+
+.qs {
+  display: grid;
+  gap: 20px;
+  padding: 24px 0 80px;
+}
+
+.qc {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.qc.slidec {
+  border-style: dashed;
+}
+
+.qc .head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.qc .head b {
+  font-size: 18px;
+  margin-right: auto;
+}
+
+.qc .head button {
+  min-height: 40px;
+  padding: 6px 12px;
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+/* Question fields on the left, picture on the right */
+.qbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+}
+
+.qtext {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.qopts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.qopts > div {
+  display: grid;
+  gap: 4px;
+}
+
+.qopts select {
+  width: auto;
+}
+
+.addrow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Picture drop zone ---------- */
+
+.qimg {
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10px;
+  position: relative;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.qimg.over {
+  border-color: var(--orange);
+  background: light-dark(#FFF, #000050);
+}
+
+.qimg img {
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: 10px;
+  display: block;
+}
+
+.qimg .x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- Answers ---------- */
+
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+
+/* --c and --k are set inline to the tile colour and its text colour */
+.opt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 6px;
+  background: var(--c);
+  color: var(--k);
+}
+
+.opt .sh {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.opt .sh svg {
+  width: 22px;
+  height: 22px;
+}
+
+.opt input[type=text] {
+  flex: 1;
+  background: #fff;
+  color: var(--navy);
+  border-color: transparent;
+}
+
+.opt .ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  padding: 0 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.opt .ok input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--navy);
+}
+
+.opt .del {
+  background: transparent;
+  color: inherit;
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 20px;
+}
+
+/* ---------- Song ---------- */
+
+.song {
+  display: grid;
+  gap: 10px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.song.add {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.songtop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.songtop b {
+  margin-right: auto;
+}
+
+.songtop button {
+  min-height: 40px;
+  padding: 6px 12px;
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.songvid {
+  width: 100%;
+  max-height: 200px;
+  border-radius: 10px;
+  background: #000;
+}
+
+/* Checkbox with its label on one line */
+.chk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.chk input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+}
+
+/* ---------- Theme maker ---------- */
+
+.themebox {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 20px;
+}
+
+.themebox h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--line);
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.preset[aria-pressed=true] {
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+
+/* Colour swatch strip on each preset button */
+.sw {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 8px;
+}
+
+.sw i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: block;
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.colors label {
+  display: grid;
+  gap: 4px;
+}
+
+.colors input[type=color] {
+  padding: 2px;
+  height: 44px;
+  cursor: pointer;
+}
+
+/* Small preview of a question screen. Its colours come from stage.css. */
+.tprev {
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 230px;
+}
+
+.tprev .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.tprev b {
+  font-size: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.tprev .timer {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+
+.tprev .tiles {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.tprev .tile {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 10px;
+  gap: 8px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+}
+
+.tprev .tile svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tprev .note {
+  color: var(--ssub);
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 800px) {
+  .themebox { grid-template-columns: minmax(0, 1fr); }
+  .qbody { grid-template-columns: minmax(0, 1fr); }
+}

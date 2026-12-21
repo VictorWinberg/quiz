@@ -2,7 +2,7 @@
 //
 // The server adds this script to the page before the app starts. It sets up window.claude with
 // the interface the app uses on claude.ai (db, user, assets, room), backed by this server's /api/
-// calls. It follows server/platform.js in the quiz-night repository, with these differences:
+// calls. It follows frontend/server/platform.js (the app's own, not used here), with these differences:
 //
 //   * The browser is identified by an HttpOnly cookie, so this script never sees a token.
 //   * Hosts sign in with Google instead of a shared admin password.
@@ -179,16 +179,16 @@
     id: async () => me.uid,
     canEdit: async () => me.host,
     can: async () => true,
-    // The app shows its "Host login" box when login exists. The box gets a Google button (below),
-    // so this is never reached with a password.
-    login: async () => {
-      throw Object.assign(new Error('Sign in with Google to host.'), { status: 400 });
-    },
+    /** The signed-in host: { email, admin }. */
+    profile: async () => ({ email: me.email, admin: me.admin }),
     logout: async () => {
       await api('POST', '/api/logout');
       me = { ...me, host: false, admin: false };
     },
-    /** Draws the host sign-in (a Google button) into an element. Reloads the page after signing in. */
+    /**
+     * Draws the host sign-in (a Google button) into `slot` and reports progress through
+     * onStatus(text, isError). Reloads the page after signing in. Returns { note } for the page to show.
+     */
     renderLogin,
   };
 
@@ -218,28 +218,19 @@
     });
   }
 
-  async function renderLogin(container) {
-    const message = document.createElement('p');
-    message.className = 'msg';
+  async function renderLogin(slot, onStatus = () => {}) {
     const finish = async (path, body) => {
-      message.className = 'msg';
-      message.textContent = 'Signing in…';
+      onStatus('Signing in…');
       try {
         await api('POST', path, body);
         location.reload();
       } catch (error) {
-        message.className = 'msg err';
-        message.textContent = error.message;
+        onStatus(error.message, true);
       }
     };
-    const loginForm = container.closest?.('#adminForm');
-    if (loginForm) loginForm.dataset.platformLogin = '1';
     const config = await api('GET', '/api/config');
     const button = document.createElement('div');
-    const note = document.createElement('p');
-    note.className = 'note';
-    note.textContent = `Sign in with your @${config.allowedDomain} Google account to make and host quizzes.`;
-    container.replaceChildren(button, note, message);
+    slot.replaceChildren(button);
 
     if (config.googleClientId) {
       try {
@@ -249,60 +240,26 @@
           hd: config.allowedDomain,
           callback: ({ credential }) => finish('/api/auth/google', { credential }),
         });
-        google.accounts.id.renderButton(button, { theme: 'outline', size: 'large', text: 'signin_with' });
+        google.accounts.id.renderButton(button, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
       } catch {
-        message.className = 'msg err';
-        message.textContent = 'Could not load Google sign-in. Check your connection and reload.';
+        onStatus('Could not load Google sign-in. Check your connection and reload.', true);
       }
     } else if (!config.devAuth) {
-      message.textContent = 'Google sign-in is not set up on this server yet.';
+      onStatus('Google sign-in is not set up on this server yet.', true);
     }
 
     if (config.devAuth) {
       // Local development only: the server offers this when it runs with DEV_AUTH=1
-      // (not a <form>: this sits inside the app's own login form)
-      const form = document.createElement('div');
-      form.className = 'adminrow';
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
       const email = Object.assign(document.createElement('input'), { type: 'email', value: 'dev@' + config.allowedDomain, ariaLabel: 'Development sign-in email' });
       const submit = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Dev sign-in' });
-      form.append(email, submit);
       submit.addEventListener('click', () => finish('/api/auth/dev', { email: email.value }));
-      container.prepend(form);
+      row.append(email, submit);
+      slot.append(row);
     }
-    return config;
+    return { note: `Sign in with your @${config.allowedDomain} Google account to make quizzes and host games.` };
   }
-
-  /**
-   * Fits the Google button into the app's "Host login" box, which was made for a password.
-   * Used until the app calls user.renderLogin itself.
-   */
-  async function adaptHostLoginBox() {
-    await ready;
-    const form = document.querySelector('#adminForm');
-    if (!form || form.dataset.platformLogin) return;
-    const row = form.querySelector('.adminrow');
-    const note = form.querySelector('.note');
-    if (me.host) {
-      const out = document.querySelector('#adminOut');
-      if (out && me.email) {
-        const who = document.createElement('span');
-        who.className = 'note';
-        who.textContent = ' Signed in as ' + me.email + '. ';
-        out.append(who);
-        if (me.admin) out.append(Object.assign(document.createElement('a'), { href: '/_admin/', textContent: 'Admin' }));
-      }
-      return;
-    }
-    if (!row) return;
-    // The password field must not submit anything
-    form.addEventListener('submit', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
-    const slot = document.createElement('div');
-    row.replaceWith(slot);
-    note?.remove(); // it asks for a password
-    await renderLogin(slot).catch(() => {});
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adaptHostLoginBox);
-  else adaptHostLoginBox();
 
   window.claude = {
     standalone: true,

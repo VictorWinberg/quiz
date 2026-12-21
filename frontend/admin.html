@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quiz night: admin</title>
+<!-- Served at /_admin/ by the API server, so every path here is absolute. -->
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<header class="adbar">
+  <div class="wrap">
+    <a class="adtitle" href="#">Quiz night <b>admin</b></a>
+    <span class="adwho" id="aWho"></span>
+    <a class="adback" href="/">Back to the quiz</a>
+  </div>
+</header>
+
+<!-- Shown to visitors who are not admins -->
+<main id="vGate" class="wrap gate hide">
+  <div class="gatecard">
+    <h1>Admins only</h1>
+    <p class="note" id="gateTxt"></p>
+    <a class="btnlink" href="/">Go to the quiz</a>
+  </div>
+</main>
+
+<main id="vAdmin" class="wrap hide">
+  <p class="msg admsg" id="aMsg" role="status"></p>
+
+  <section class="sec" aria-labelledby="hStored">
+    <div class="sechead"><h2 id="hStored">What is stored</h2><button class="ghost" id="aReload">Reload</button></div>
+    <div class="stored">
+      <div class="space">
+        <span>Upload space</span>
+        <b id="aSpace">-</b>
+        <span id="aSpaceOf"></span>
+        <div class="meter"><i id="aSpaceBar"></i></div>
+      </div>
+      <dl class="stats" id="aStats"></dl>
+    </div>
+    <p class="note" id="aRetention"></p>
+  </section>
+
+  <nav class="jump" aria-label="Sections">
+    <a href="#hosts">Hosts <span id="nHosts"></span></a>
+    <a href="#quizzes">Quizzes <span id="nQuizzes"></span></a>
+    <a href="#games">Games <span id="nGames"></span></a>
+    <a href="#log">Admin log</a>
+  </nav>
+
+  <section class="sec" id="hosts" aria-labelledby="hHosts">
+    <div class="sechead"><h2 id="hHosts">Hosts</h2><input type="search" data-filter="hosts" placeholder="Find a host" aria-label="Find a host"></div>
+    <p class="note" id="aQuota"></p>
+    <table class="adtable">
+      <thead><tr><th>Email</th><th class="num">Quizzes</th><th class="num">Games</th><th class="num">Uploads</th><th class="num">Upload space</th><th>First sign-in</th><th>Last sign-in</th><th class="act"><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="tHosts"></tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="quizzes" aria-labelledby="hQuizzes">
+    <div class="sechead"><h2 id="hQuizzes">Quizzes</h2><input type="search" data-filter="quizzes" placeholder="Find a quiz or owner" aria-label="Find a quiz or owner"></div>
+    <table class="adtable">
+      <thead><tr><th>Title</th><th>Owner</th><th class="num">Items</th><th class="num">Uploads</th><th class="num">Upload size</th><th>Created</th><th>Changed</th><th class="act"><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="tQuizzes"></tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="games" aria-labelledby="hGames">
+    <div class="sechead"><h2 id="hGames">Games</h2><input type="search" data-filter="games" placeholder="Find a game" aria-label="Find a game"></div>
+    <p class="note">The last 100. Player names and answers are not shown here.</p>
+    <table class="adtable">
+      <thead><tr><th>Code</th><th>Quiz</th><th>Host</th><th>Phase</th><th class="num">Players</th><th>Started</th><th>Last change</th><th class="act"><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="tGames"></tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="log" aria-labelledby="hLog">
+    <div class="sechead"><h2 id="hLog">Admin log</h2><input type="search" data-filter="log" placeholder="Find in the log" aria-label="Find in the log"></div>
+    <p class="note">The last 200 things admins did.</p>
+    <table class="adtable">
+      <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead>
+      <tbody id="tLog"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- One quiz, read-only -->
+<main id="vQuiz" class="wrap hide">
+  <p class="msg admsg" id="qMsg" role="status"></p>
+  <div class="sec">
+    <a class="adback2" href="#quizzes">Back to all quizzes</a>
+    <div class="sechead">
+      <div><h2 id="qTitle"></h2><p class="note" id="qMeta"></p></div>
+      <button class="danger" id="qDel">Delete quiz</button>
+    </div>
+    <ol class="items" id="qItems"></ol>
+  </div>
+</main>
+
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

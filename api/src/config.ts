@@ -24,10 +24,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     production,
     port: num(env, 'PORT', 3000),
     dataDir: env.DATA_DIR ?? './data',
-    // Our copy of the quiz-night app, our platform.js and the admin page.
+    // Our copy of the quiz-night app (with the admin page) and our platform.js.
     frontendDir: env.FRONTEND_DIR ?? '../frontend',
     platformDir: env.PLATFORM_DIR ?? '../platform',
-    adminDir: env.ADMIN_DIR ?? '../admin',
     googleClientId: env.GOOGLE_CLIENT_ID ?? '',
     allowedHd: (env.ALLOWED_HD ?? 'pinmeto.com').toLowerCase(),
     adminEmails: list(env.ADMIN_EMAILS).map((e) => e.toLowerCase()),

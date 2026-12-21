@@ -1,0 +1,666 @@
+/*
+ * Admin page (admin.html, served at /_admin/ by the API server).
+ * Builds on base.css: same colours, buttons and light or dark mode as the app.
+ */
+
+body {
+  min-height: 100vh;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a {
+  color: light-dark(#1F6FD1, var(--blue));
+}
+
+/* ---------- Top bar, like the editor's ---------- */
+
+.adbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 0;
+  border-bottom: 3px solid var(--blue);
+}
+
+.adbar .wrap {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.adtitle {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.adtitle b {
+  font-weight: 900;
+  color: var(--orange);
+}
+
+.adwho {
+  margin-left: auto;
+  color: var(--lb);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adback,
+.btnlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--blue);
+  color: var(--navy);
+}
+
+.adback {
+  margin-left: 0;
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.adwho:empty + .adback {
+  margin-left: auto;
+}
+
+.btnlink.ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.btnlink:focus-visible,
+.adtitle:focus-visible,
+.adback:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Red outline: the page's delete buttons */
+button.danger {
+  background: transparent;
+  color: light-dark(var(--bad), #FF9E7A);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Second click: says plainly what will happen */
+button.danger[data-sure],
+button.ghost[data-sure] {
+  background: light-dark(var(--bad), #FF9E7A);
+  color: light-dark(#fff, var(--navy));
+  box-shadow: none;
+}
+
+/* ---------- Sections and messages ---------- */
+
+.sec {
+  padding: 28px 0 8px;
+}
+
+.sechead {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sechead h2 {
+  font-size: 32px;
+}
+
+.sechead input {
+  width: min(280px, 100%);
+}
+
+.sec > .note {
+  margin: -4px 0 12px;
+}
+
+.admsg {
+  position: sticky;
+  top: 71px;
+  z-index: 4;
+  margin: 0;
+}
+
+.admsg:not(:empty) {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--lb);
+  color: var(--navy);
+}
+
+.admsg.err:not(:empty) {
+  background: var(--badbg);
+  color: var(--bad);
+}
+
+/* ---------- What is stored ---------- */
+
+.stored {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 3fr;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.space {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 2px solid light-dark(var(--navy), var(--blue));
+}
+
+.space span {
+  color: var(--lb);
+  font-size: 14px;
+}
+
+.space span:first-child {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: 13px;
+}
+
+.space b {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+
+.space .meter {
+  margin-top: auto;
+  height: 10px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stats div {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.stats dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  height: 6px;
+  min-width: 70px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: light-dark(var(--line), rgba(255, 255, 255, .15));
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+
+.meter.high i { background: var(--orange); }
+.meter.full i { background: var(--bad); }
+
+/* Links to the tables below, as chips */
+.jump {
+  position: sticky;
+  top: 71px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  margin-top: 16px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--line);
+}
+
+.jump a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  border-color: var(--blue);
+}
+
+.jump span {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sub);
+}
+
+/* Sections land under the sticky bars when jumped to */
+.sec[id] {
+  scroll-margin-top: 130px;
+}
+
+/* ---------- Tables ---------- */
+
+.adtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.adtable th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+  padding: 10px 8px;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+
+.adtable td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.adtable th:first-child,
+.adtable td:first-child { padding-left: 16px; }
+.adtable th:last-child,
+.adtable td:last-child { padding-right: 16px; }
+
+.adtable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.adtable tbody tr:hover {
+  background: light-dark(#F7F9FC, #0A0A62);
+}
+
+.adtable a {
+  text-decoration: none;
+}
+
+.adtable a:hover b {
+  text-decoration: underline;
+}
+
+.adtable .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adtable .main {
+  min-width: 10rem;
+}
+
+.adtable .when {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.adtable .when small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.adtable .act {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.adtable .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.adtable button,
+.adtable .btnlink {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.adtable tr.none td {
+  text-align: center;
+  color: var(--sub);
+  padding: 24px;
+}
+
+.code {
+  font: 800 15px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: .12em;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 2px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.tag.bad {
+  background: var(--badbg);
+  border-color: var(--badbg);
+  color: var(--bad);
+}
+
+.tag.live {
+  background: var(--lb);
+  border-color: var(--lb);
+  color: var(--navy);
+}
+
+/* ---------- One quiz ---------- */
+
+.adback2 {
+  display: inline-block;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+#qTitle {
+  overflow-wrap: anywhere;
+}
+
+#vQuiz .sechead .note {
+  margin-top: 6px;
+}
+
+.items {
+  list-style: none;
+  margin: 8px 0 40px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+/* Cards like the editor's question cards */
+.item {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.item.slidec {
+  border-style: dashed;
+}
+
+.ihead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ihead .tags {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.qnum {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 900;
+  border: 2px solid light-dark(var(--navy), var(--blue));
+}
+
+.ibody {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.ibody > div {
+  flex: 1;
+}
+
+.item h3 {
+  font-size: 20px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.item .body {
+  margin: 6px 0 0;
+  color: var(--sub);
+  white-space: pre-wrap;
+}
+
+.item .pic {
+  width: 180px;
+  max-height: 135px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex: none;
+}
+
+/* Answers in their game colours and shapes; right ones stand out */
+.answers {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+}
+
+.answers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c);
+  color: var(--k);
+  font-weight: 700;
+  opacity: .7;
+  border: 2px solid var(--line);
+}
+
+.answers li.right {
+  opacity: 1;
+  border-color: light-dark(var(--navy), #fff);
+}
+
+.answers svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.answers span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.answers b {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* ---------- Not an admin ---------- */
+
+.gate {
+  min-height: calc(100vh - 71px);
+  display: grid;
+  place-items: center;
+}
+
+.gatecard {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 32px;
+  max-width: 420px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.gatecard h1 {
+  font-size: 32px;
+}
+
+/* ---------- Narrow screens: tables become cards ---------- */
+
+@media (max-width: 900px) {
+  .stored { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stats dd { font-size: 22px; }
+
+  .adtable,
+  .adtable tbody,
+  .adtable tr,
+  .adtable td { display: block; }
+  .adtable { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .adtable thead { display: none; }
+  .adtable tbody { display: grid; gap: 10px; }
+  .adtable tbody tr {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 16px;
+  }
+  .adtable tbody tr:hover { background: var(--panel); }
+  .adtable tbody tr.hide { display: none; }
+  .adtable td,
+  .adtable td:first-child,
+  .adtable td:last-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+    text-align: right;
+  }
+  .adtable td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sub);
+    text-align: left;
+  }
+  .adtable td.main {
+    order: -1;
+    display: block;
+    min-width: 0;
+    text-align: left;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .adtable td.main::before,
+  .adtable td.act::before,
+  .adtable tr.none td::before { display: none; }
+  .adtable td:empty { display: none; }
+  .adtable td.num { flex-wrap: wrap; }
+  .adtable td.num .meter { flex-basis: 100%; }
+  .adtable td.when small { display: inline; margin-left: 6px; font-size: inherit; }
+  .adtable td.act { width: auto; padding-top: 8px; }
+  .adtable td.act > *,
+  .adtable td.act .row > * { flex: 1; }
+  .adtable td.act .row { width: 100%; }
+  .adtable tr.none td { justify-content: center; }
+}
+
+@media (max-width: 600px) {
+  .jump { position: static; }
+  .sec[id] { scroll-margin-top: 80px; }
+  .adwho { display: none; }
+  .adback { margin-left: auto; }
+  .adtitle { font-size: 17px; }
+  .sechead h2 { font-size: 26px; }
+  .sechead input { width: 100%; }
+  .ibody { flex-direction: column-reverse; }
+  .item .pic { width: 100%; max-height: 200px; }
+}

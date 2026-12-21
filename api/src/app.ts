@@ -407,10 +407,12 @@ export function createApp(deps: Deps) {
 
   app.on(['GET', 'HEAD'], '/_standalone/platform.js', (c) => staticFile(c, config.platformDir, '/platform.js'))
   app.on(['GET', 'HEAD'], '/_admin', (c) => c.redirect('/_admin/'))
-  app.on(['GET', 'HEAD'], '/_admin/*', (c) => {
-    const path = c.req.path.slice('/_admin'.length)
-    c.header('Content-Security-Policy', PAGE_CSP)
-    return staticFile(c, config.adminDir, path === '/' ? '/index.html' : path)
+  // The admin page is part of our copy of the app (admin.html, js/admin.js, css/admin.css). Like the app's
+  // page it is never cached, so it always names the current scripts.
+  app.on(['GET', 'HEAD'], '/_admin/', async (c) => {
+    const html = await readFile(join(config.frontendDir, 'admin.html'), 'utf8').catch(() => null)
+    if (html === null) return c.json({ error: 'Not found', code: 'not_found' }, 404)
+    return c.html(html, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': PAGE_CSP })
   })
 
   // The app's page, with our platform script added before the app starts (as the app's own server does).

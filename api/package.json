@@ -11,7 +11,8 @@
     "start": "node --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc --noEmit -p .",
     "test": "node --test --test-reporter=spec 'test/*.test.ts'",
-    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs"
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs",
+    "build:web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
